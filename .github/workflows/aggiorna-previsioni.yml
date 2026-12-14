@@ -2,7 +2,10 @@ name: Aggiorna previsioni Pisa (giornaliero)
 
 on:
   schedule:
-    - cron: "30 5,17 * * *"   # 2 volte al giorno: 05:30 e 17:30 UTC (07:30 e 19:30 IT)
+    # GitHub Actions usa solo UTC. Per avere sempre le 07:30 e le 19:30
+    # Europe/Rome (ora solare e legale) si schedulano entrambe le varianti
+    # UTC e lo step "Controllo orario" salta l'esecuzione fuori orario.
+    - cron: "30 5,6,17,18 * * *"
   workflow_dispatch:           # esecuzione manuale dal tab Actions
 
 permissions:
@@ -12,26 +15,51 @@ jobs:
   previsioni:
     runs-on: ubuntu-latest
     steps:
+      - name: Controllo orario (07:30 / 19:30 Europe/Rome)
+        id: orario
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Finestra sull'ora, non sul minuto esatto: GitHub può ritardare
+          # le schedule di qualche minuto e non vogliamo saltare il run vero.
+          ora=$(TZ=Europe/Rome date +%H:%M)
+          echo "Ora Europe/Rome: $ora"
+          case "$ora" in
+            07:*|19:*) echo "proceed=true" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "Fuori orario (variante UTC per l'altra stagione): salto."
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
       - name: Checkout
+        if: steps.orario.outputs.proceed == 'true'
         uses: actions/checkout@v4
 
       - name: Python
+        if: steps.orario.outputs.proceed == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Scarica previsioni dal modello vincente
+        if: steps.orario.outputs.proceed == 'true'
         run: python .github/scripts/fetch_forecast.py
 
       - name: Prepara i template nella radice
+        if: steps.orario.outputs.proceed == 'true'
         run: |
           cp -n .github/scripts/index.template.html . 2>/dev/null || true
           cp -n .github/scripts/verifica.template.html . 2>/dev/null || true
 
       - name: Rigenera la pagina
+        if: steps.orario.outputs.proceed == 'true'
         run: python .github/scripts/build_page.py
 
       - name: Committa se cambiato
+        if: steps.orario.outputs.proceed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
