@@ -12,6 +12,9 @@ Ottimizzazioni dalle prove:
     vicine alle osservazioni reali rispetto al modello grezzo.
 """
 import json
+import sys
+import time
+import urllib.error
 import urllib.request
 import urllib.parse
 from datetime import datetime, timedelta
@@ -39,10 +42,38 @@ MODEL_LABEL = {
     "best_match": "Best-match composito (ICON)",
 }
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "pisa-meteo/1.0"})
-    with urllib.request.urlopen(req, timeout=90) as r:
-        return json.load(r)
+def get(url, attempts=5):
+    """Scarica JSON con retry e backoff esponenziale.
+
+    Ritenta su errori di rete/timeout, HTTP 429 e 5xx, JSON non valido e
+    risposte inattese (es. payload di errore Open-Meteo senza i dati attesi).
+    Gli altri errori HTTP (4xx) falliscono subito: ritentarli non serve.
+    """
+    last_err = None
+    for attempt in range(1, attempts + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "pisa-meteo/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.load(r)
+            if not all(k in data for k in ("current", "hourly", "daily")):
+                reason = data.get("reason") or "risposta senza current/hourly/daily"
+                raise ValueError(f"risposta inattesa da Open-Meteo: {reason}")
+            return data
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code != 429 and e.code < 500:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError,
+                json.JSONDecodeError, ValueError) as e:
+            last_err = e
+        if attempt < attempts:
+            wait = 5 * 2 ** (attempt - 1)  # 5, 10, 20, 40 secondi
+            print(f"  tentativo {attempt}/{attempts} fallito ({last_err}); "
+                  f"riprovo tra {wait}s", file=sys.stderr)
+            time.sleep(wait)
+    raise RuntimeError(
+        f"Open-Meteo non raggiungibile dopo {attempts} tentativi: {last_err}"
+    ) from last_err
 
 def load_winner():
     """Vincitore dall'ultima verifica; None se assente."""
