@@ -1,23 +1,23 @@
 {
- "generated_at": "2026-12-07 15:13",
+ "generated_at": "2026-12-14 20:47",
  "basato_su": {
   "window": [
-   "2026-11-07",
-   "2026-12-07"
+   "2026-11-14",
+   "2026-12-14"
   ],
   "window_days": 30,
   "ore_confrontate": 720,
-  "giorni_pioggia_osservati": 19
+  "giorni_pioggia_osservati": 16
  },
  "vincitore": "ecmwf_ifs025",
  "vincitore_label": "ECMWF IFS 0.25° (HRES)",
  "temp_offset": 0.0,
- "temp_bias_misurato": -0.015,
- "precip_ratio": 0.894,
- "precip_osservato_mm": 258.5,
- "precip_previsto_mm": 328.3,
- "wind_offset": 1.07,
- "wind_bias_misurato": -2.139,
- "humidity_offset": -0.6,
- "humidity_bias_misurato": 1.249
+ "temp_bias_misurato": 0.029,
+ "precip_ratio": 0.89,
+ "precip_osservato_mm": 133.5,
+ "precip_previsto_mm": 171.3,
+ "wind_offset": 1.06,
+ "wind_bias_misurato": -2.123,
+ "humidity_offset": -0.3,
+ "humidity_bias_misurato": 0.564
 }
