@@ -2,10 +2,13 @@ name: Aggiorna previsioni Pisa (giornaliero)
 
 on:
   schedule:
-    # GitHub Actions usa solo UTC. Per avere sempre le 07:30 e le 19:30
-    # Europe/Rome (ora solare e legale) si schedulano entrambe le varianti
-    # UTC e lo step "Controllo orario" salta l'esecuzione fuori orario.
-    - cron: "30 5,6,17,18 * * *"
+    # GitHub Actions usa solo UTC. Obiettivo circa le 07:30 e le 19:30
+    # Europe/Rome: minuto 27 per evitare la congestione
+    # degli orari tondi; saranno le 07:27/19:27 nella stagione giusta.
+    # Entrambe le varianti UTC, solare e legale, lo step
+    # Controllo orario esegue solo le varianti con ora Europe/Rome 07 o 19.
+    - cron: "27 5,17 * * *"
+    - cron: "27 6,18 * * *"
   workflow_dispatch:           # esecuzione manuale dal tab Actions
 
 permissions:
