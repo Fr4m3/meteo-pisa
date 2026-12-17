@@ -2,11 +2,11 @@ name: Aggiorna previsioni Pisa (giornaliero)
 
 on:
   schedule:
-    # GitHub Actions usa solo UTC. Obiettivo circa le 07:30 e le 19:30
-    # Europe/Rome: minuto 27 per evitare la congestione
-    # degli orari tondi; saranno le 07:27/19:27 nella stagione giusta.
-    # Entrambe le varianti UTC, solare e legale, lo step
-    # Controllo orario esegue solo le varianti con ora Europe/Rome 07 o 19.
+    # GitHub Actions usa solo UTC e ritarda le schedule anche di ore:
+    # niente controllo orario, altrimenti le run in ritardo salterebbero
+    # l'aggiornamento. Con entrambe le varianti UTC (solare e legale)
+    # la pagina si aggiorna circa alle 06:27/07:27/18:27/19:27
+    # Europe/Rome a seconda della stagione, più eventuali ritardi.
     - cron: "27 5,17 * * *"
     - cron: "27 6,18 * * *"
   workflow_dispatch:           # esecuzione manuale dal tab Actions
@@ -18,51 +18,26 @@ jobs:
   previsioni:
     runs-on: ubuntu-latest
     steps:
-      - name: Controllo orario (07:30 / 19:30 Europe/Rome)
-        id: orario
-        run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "proceed=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # Finestra sull'ora, non sul minuto esatto: GitHub può ritardare
-          # le schedule di qualche minuto e non vogliamo saltare il run vero.
-          ora=$(TZ=Europe/Rome date +%H:%M)
-          echo "Ora Europe/Rome: $ora"
-          case "$ora" in
-            07:*|19:*) echo "proceed=true" >> "$GITHUB_OUTPUT" ;;
-            *)
-              echo "Fuori orario (variante UTC per l'altra stagione): salto."
-              echo "proceed=false" >> "$GITHUB_OUTPUT"
-              ;;
-          esac
-
       - name: Checkout
-        if: steps.orario.outputs.proceed == 'true'
         uses: actions/checkout@v4
 
       - name: Python
-        if: steps.orario.outputs.proceed == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Scarica previsioni dal modello vincente
-        if: steps.orario.outputs.proceed == 'true'
         run: python .github/scripts/fetch_forecast.py
 
       - name: Prepara i template nella radice
-        if: steps.orario.outputs.proceed == 'true'
         run: |
           cp -n .github/scripts/index.template.html . 2>/dev/null || true
           cp -n .github/scripts/verifica.template.html . 2>/dev/null || true
 
       - name: Rigenera la pagina
-        if: steps.orario.outputs.proceed == 'true'
         run: python .github/scripts/build_page.py
 
       - name: Committa se cambiato
-        if: steps.orario.outputs.proceed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
