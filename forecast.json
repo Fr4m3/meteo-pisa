@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18 11:30",
+ "generated_at": "2026-12-18 13:02",
  "model": "ecmwf_ifs025",
  "model_label": "ECMWF IFS 0.25° (HRES)",
  "bias_corr": {
@@ -35,25 +35,25 @@
   "elevation": 6.0
  },
  "current": {
-  "time": "2026-12-18T12:30",
+  "time": "2026-12-18T14:00",
   "interval": 900,
-  "temperature_2m": 12.9,
-  "apparent_temperature": 12.5,
-  "relative_humidity_2m": 95.0,
+  "temperature_2m": 13.1,
+  "apparent_temperature": 13.1,
+  "relative_humidity_2m": 96.0,
   "is_day": 1,
-  "precipitation": 0.95,
-  "weather_code": 63,
-  "wind_speed_10m": 8.3,
+  "precipitation": 0.2,
+  "weather_code": 53,
+  "wind_speed_10m": 6.8,
   "wind_direction_10m": 198,
-  "surface_pressure": 1012.0,
+  "surface_pressure": 1011.9,
   "cloud_cover": 100,
   "uv_index": null,
-  "dew_point_2m": 12.1,
-  "wind_gusts_10m": 30.8,
+  "dew_point_2m": 12.5,
+  "wind_gusts_10m": 32.6,
   "visibility": null,
-  "cloud_cover_low": 73,
-  "cloud_cover_mid": 74,
-  "cloud_cover_high": 96
+  "cloud_cover_low": 61,
+  "cloud_cover_mid": 80,
+  "cloud_cover_high": 98
  },
  "hourly": {
   "time": [
